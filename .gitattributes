@@ -1,0 +1,3 @@
+# LF everywhere, as .prettierrc.json asks: a Windows checkout with core.autocrlf would otherwise fail
+# `npm run check` on files nobody changed.
+* text=auto eol=lf
