@@ -1,0 +1,23 @@
+{
+  "$schema": "../config.schema.json",
+  "env": "qa",
+  "app": {
+    "name": "SauceDemo",
+    "baseUrl": "https://www.saucedemo.com",
+    "loginPath": "/login",
+    "allowInsecureTls": false
+  },
+  "api": {
+    "baseUrl": "https://www.saucedemo.com",
+    "timeoutMs": 30000
+  },
+  "timeouts": {
+    "actionMs": 15000,
+    "navigationMs": 30000,
+    "expectMs": 10000
+  },
+  "features": {
+    "traceOnRetry": true,
+    "videoOnRetry": true
+  }
+}

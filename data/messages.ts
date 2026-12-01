@@ -1,39 +1,16 @@
-// Every text a test expects lives here, grouped by area: MESSAGES.<GROUP>.<KEY> = '...'.
-// `npm run mutate` breaks each value one at a time, so keep one value per line.
+/**
+ * @copyright 2026 Syed Azfar Hussain — Principal Test Consultant
+ * @project   AgenticTestAutomation — Playwright E2E Test Framework
+ * @licence   Proprietary — internal use only
+ * @created   2026-05-08
+ * @updated   2026-11-13
+ */
+
 export const MESSAGES = {
-  LOGIN: {
-    EMAIL_LABEL: 'Email address',
-    PASSWORD_LABEL: 'Password',
-    LOGIN_BUTTON: 'Login',
-    GOOGLE_BUTTON: 'Sign in with Google',
-    REGISTER_LINK: 'Register your account',
-    REGISTER_HREF: '/auth/register',
-    FORGOT_LINK: 'Forgot your Password?',
-    FORGOT_HREF: '/auth/forgot-password',
-    EMAIL_REQUIRED: 'Email is required',
-    PASSWORD_REQUIRED: 'Password is required',
-    EMAIL_INVALID: 'Email format is invalid',
-    INVALID_CREDENTIALS: 'Invalid email or password',
-    REGISTRATION_HEADING: 'Customer registration',
-    MAIN_MENU: 'Main menu',
-    SIGN_IN_LINK: 'Sign in',
-    SIGN_OUT_LINK: 'Sign out',
-    CUSTOMER_NAME: 'Jane Doe',
-    MY_ACCOUNT_HEADING: 'My account',
-    LOGIN_PATH: '/auth/login',
-    MY_ACCOUNT_PATH: '/account',
-    ADMIN_DASHBOARD_PATH: '/admin/dashboard',
-  },
-  HOME: {
-    HOME_PATH: '/',
-    CURRENCY_SYMBOL: '$',
-    PAGE_BUTTON_PREFIX: 'Page-',
-    PAGE_ONE: '1',
-    PAGE_TWO: '2',
-    RATING_A: 'A',
-    RATING_B: 'B',
-    RATING_C: 'C',
-    RATING_D: 'D',
-    RATING_E: 'E',
+  AUTH: {
+    USERNAME_REQUIRED: 'Epic sadface: Username is required',
+    PASSWORD_REQUIRED: 'Epic sadface: Password is required',
+    CREDENTIALS_MISMATCH:
+      'Epic sadface: Username and password do not match any user in this service',
   },
 } as const;

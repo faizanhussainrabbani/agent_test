@@ -1,33 +1,24 @@
 {
-  "name": "e2e-tests",
-  "version": "1.0.0",
+  "name": "project-automation",
   "private": true,
-  "description": "Playwright end-to-end tests, one per approved scenario",
+  "type": "commonjs",
   "scripts": {
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "test:sanity": "playwright test --grep @sanity",
     "test:regression": "playwright test --grep @regression",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
     "report": "playwright show-report",
-    "allure": "allure generate allure-results --output allure-report --clean && allure open allure-report",
-    "check": "prettier --check . && eslint . && tsc --noEmit && node scripts/validate-naming.cjs && node scripts/validate-assertions.cjs && node scripts/validate-expectation-literals.cjs && node scripts/validate-suite-tags.cjs && node scripts/validate-navigation.cjs",
-    "format": "prettier --write .",
-    "t": "node scripts/t.cjs",
-    "stability": "node scripts/stability.cjs",
-    "mutate": "node scripts/negative-control.cjs",
-    "gherkin": "node scripts/gherkin.cjs"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cucumber/gherkin": "42.0.1",
-    "@cucumber/messages": "34.2.1",
-    "@eslint/js": "10.0.1",
     "@playwright/test": "1.61.1",
-    "@types/node": "22.20.4",
+    "@types/node": "25.6.2",
+    "allure-js-commons": "3.10.2",
     "allure-playwright": "3.10.2",
-    "allure": "3.22.1",
-    "eslint": "10.3.0",
-    "prettier": "3.8.3",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.59.2"
+    "dotenv": "16.6.1",
+    "pg": "8.22.0",
+    "typescript": "6.0.3"
   }
 }

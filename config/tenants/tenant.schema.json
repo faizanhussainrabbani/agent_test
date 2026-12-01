@@ -1,0 +1,327 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "tenant.schema.json",
+  "title": "Tenant registry entry (config/tenants/<tenantId>.json)",
+  "description": "Layer-2 per-tenant, NON-SECRET configuration (analysis \u00a74.2/\u00a78.1, ADR-0008). Every credential field holds an env-var NAME, never a value; values live in the tenant's own env file .env.tenants/<tenantId>.env (ADR-0008 Decision 1, git-ignored). scripts/lib/tenant-registry.cjs is the loader; npm run tenant:add scaffolds a conforming file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenantId", "displayName", "app"],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Kebab-case id. Also the first mirrored path segment: features/<tenantId>/, tests/e2e/<tenantId>/, .playwright/plans/<tenantId>/ (analysis \u00a74.1)."
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "envFile": {
+      "type": "string",
+      "description": "Path to this tenant's secret env file. Defaults to .env.tenants/<tenantId>.env when omitted."
+    },
+    "distributionModel": {
+      "type": "string",
+      "enum": ["central", "client-runner"],
+      "description": "ADR-0008 Decision 6: 'central' = single-repo orchestration (requires artefactResidency consent); 'client-runner' = ADR-0007 arm for non-consenting tenants."
+    },
+    "artefactResidency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["consented"],
+      "properties": {
+        "consented": {
+          "type": "boolean"
+        },
+        "signedBy": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "agreementRef": {
+          "type": "string"
+        }
+      },
+      "description": "ADR-0008 Decision 3 / Follow-up 3: onboarding on the central model MUST refuse activation unless consented=true."
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseUrlEnv"],
+      "properties": {
+        "baseUrlEnv": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "userEnv": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "passwordEnv": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "envs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "personas": {
+          "type": "object",
+          "description": "Named login identities for role-based testing (brief \u00a723). The key is the persona name a spec asks for (PERSONA=<name>, or execution.persona); 'default' is reserved and comes from the app.userEnv/passwordEnv pair above, so an existing tenant already has one without editing anything. The framework resolves credentials ONLY \u2014 performing the login is tenant-specific page-object work, exactly as src/support/global-setup.ts documents.",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["userEnv", "passwordEnv"],
+            "properties": {
+              "userEnv": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]+$"
+              },
+              "passwordEnv": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]+$"
+              },
+              "totpSecretEnv": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]+$",
+                "description": "Only when this persona's account has MFA enabled; consumed by the mfa capability."
+              },
+              "description": {
+                "type": "string",
+                "description": "What this persona is FOR \u2014 read by a human choosing which to run as."
+              }
+            }
+          }
+        }
+      },
+      "description": "The application under test. userEnv/passwordEnv are the DEFAULT persona's credentials; personas{} adds named ones for \u00a723 role-based testing. Every field here is an env-var NAME \u2014 values live in the tenant's own env file (ADR-0008 Decision 1)."
+    },
+    "clientRepo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "org", "repoName", "tokenEnv"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["github", "bitbucket", "azure_devops"]
+        },
+        "org": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string",
+          "description": "Azure DevOps only \u2014 the project the repository lives in (repositories are addressed organisation/project/repository there)."
+        },
+        "repoName": {
+          "type": "string"
+        },
+        "createIfMissing": {
+          "type": "boolean"
+        },
+        "defaultBranch": {
+          "type": "string"
+        },
+        "tokenEnv": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$",
+          "description": "Machine-user API token env-var NAME \u2014 never a personal login, never a value (analysis \u00a74.4)."
+        }
+      }
+    },
+    "claude": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiKeyEnv"],
+      "properties": {
+        "apiKeyEnv": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$",
+          "description": "Owner-provided key: every agent session for this tenant bills to it (R13); missing/expired = hard-stop, no shared-key fallback (ADR-0008 \u00a77.6)."
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "\u00a78.2 capability registry \u2014 every key optional; absent = capability off for this tenant. One global implementation per concern in src/support/capabilities/, switched on here.",
+      "properties": {
+        "mfa": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "secretEnv"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["totp", "email-otp", "sms-stub"]
+            },
+            "secretEnv": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]+$"
+            }
+          }
+        },
+        "s3TestData": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bucketEnv", "prefix", "region"],
+          "properties": {
+            "bucketEnv": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]+$"
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            },
+            "skeletonDirs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Subdirs specs assume exist under the download target (capability config instead of hard-coded)."
+            }
+          }
+        },
+        "networkResilience": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxRetries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "baseDelayMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxDelayMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retryStatuses": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "reloadOnRateLimit": {
+              "type": "boolean"
+            },
+            "reloadWaitMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uploadPacingMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cdnRateLimits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "serverHeaderIncludes"],
+                "properties": {
+                  "status": {
+                    "type": "integer"
+                  },
+                  "serverHeaderIncludes": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Per-tenant CDN throttle signatures (CloudFront/Akamai/Cloudflare) \u2014 generalizes the CloudFront-403 detector."
+            }
+          }
+        },
+        "blastRadius": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What a walk or test run is allowed to do to this customer's environment (IR-070, IR-071, IR-073). Enforced at runtime by src/support/capabilities/blast-radius.ts, not merely recorded: off-allowlist requests are aborted at the network layer, because a log of traffic we should not have sent is a record of the harm written after it.",
+          "properties": {
+            "allowedHosts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              },
+              "description": "Hosts a walk may reach. Exact host, or a leading '.' for the domain and everything below it \u2014 explicit rather than implied, because \"allow example.com\" reading as \"allow anything under example.com\" is how an allowlist stops being one. Omit the key entirely to mean unrestricted; an EMPTY array is refused, since it reads as \"allow nothing\" and would behave as \"allow everything\"."
+            },
+            "maxRequests": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Ceiling on requests per page. 0 or absent disables it. Bounds a pathological scenario \u2014 a retry loop, an infinite scroll, a badly healed spec \u2014 whose traffic against a customer's environment is otherwise unbounded and first noticed by their monitoring."
+            },
+            "dataClass": {
+              "enum": ["synthetic", "masked", "real"],
+              "description": "What the target environment holds. Declared because everything downstream depends on it and nothing recorded it."
+            },
+            "realDataAcknowledgedBy": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Required when dataClass is 'real': the person or ticket that accepted testing against real data. Exists so that 'real' cannot be arrived at by leaving a field blank."
+            }
+          }
+        }
+      }
+    },
+    "allure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "historyRetention": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "planWindow": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$"
+        }
+      }
+    },
+    "operatingWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "timezone"],
+      "description": "When this tenant's environment may be walked against (IR-072). Absent means unrestricted, which is the honest default \u2014 a window is something a customer states, not something we assume. Enforced by orchestrator/operating_window.py, which REFUSES rather than defers: a queue that silently holds work gives an operator a run that is \"starting\" for nine hours, while a refusal names the window, says when it next opens, and leaves the decision with a person who may judge this run urgent enough anyway.",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "HH:MM, inclusive."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "HH:MM, exclusive. May be earlier than 'from' to express a window that wraps midnight."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "IANA zone, e.g. Europe/London. REQUIRED and deliberately not defaulted: \"not during working hours\" means the CUSTOMER's working hours, and the container's clock is an operations decision about where the platform runs."
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+          },
+          "description": "Days the window applies on. Omit or leave empty for every day."
+        }
+      }
+    }
+  }
+}
