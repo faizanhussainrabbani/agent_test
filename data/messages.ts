@@ -36,4 +36,14 @@ export const MESSAGES = {
     RATING_D: 'D',
     RATING_E: 'E',
   },
+  SEARCH: {
+    SEARCH_LABEL: 'Search',
+    NO_PRODUCTS: 'There are no products found.',
+    SEARCHED_FOR_PREFIX: 'Searched for:',
+    PRODUCTS_FOUND_FOR: 'products found for',
+    HOME_LINK: 'Home',
+    ERROR_STACK_TRACE: 'stack trace',
+    ERROR_UNCAUGHT: 'uncaught',
+    ERROR_INTERNAL_SERVER: 'internal server error',
+  },
 } as const;

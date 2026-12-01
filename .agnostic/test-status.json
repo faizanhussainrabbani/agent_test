@@ -1,1 +1,38 @@
-{}
+{
+  "tests/e2e/modelagnosticproject/us.004.build.product.search.functionality.for.customers.test.cases.e2e.spec.ts::Build Product Search Functionality For Customers > Clearing the search term and resubmitting restores the full product listing": {
+    "job_id": "ea5f9955-9c5a-45ac-a5de-9dd06b2469e5",
+    "status": "unclear",
+    "summary": "The test could not find the pagination navigation after the empty search was submitted. The pack has no page text, trace or API data to show whether the locator is wrong or the site did not render the listing.",
+    "tag": "unclear"
+  },
+  "tests/e2e/modelagnosticproject/us.004.build.product.search.functionality.for.customers.test.cases.e2e.spec.ts::Build Product Search Functionality For Customers > Search input accepts and processes mixed-case search terms": {
+    "job_id": "ea5f9955-9c5a-45ac-a5de-9dd06b2469e5",
+    "status": "failing-test",
+    "summary": "The test adds a strict assertion on an \"N products found for 'PLIERS'\" line that the feature never asks for, in the step that only records card names. That assertion timed out after passing in an earlier round.",
+    "tag": "failing-test"
+  },
+  "tests/e2e/modelagnosticproject/us.004.build.product.search.functionality.for.customers.test.cases.e2e.spec.ts::Build Product Search Functionality For Customers > Search is scoped to product name only and does not match other attributes": {
+    "job_id": "ea5f9955-9c5a-45ac-a5de-9dd06b2469e5",
+    "status": "failing-test",
+    "summary": "The test requires an extra \"N products found for 'vanadium'\" line that the scenario never asks for. The scenario only requires the empty message or name-matching cards, so the test is too strict.",
+    "tag": "failing-test"
+  },
+  "tests/e2e/modelagnosticproject/us.004.build.product.search.functionality.for.customers.test.cases.e2e.spec.ts::Build Product Search Functionality For Customers > Search results do not depend on the user being signed in": {
+    "job_id": "ea5f9955-9c5a-45ac-a5de-9dd06b2469e5",
+    "status": "failing-test",
+    "summary": "The test fails because the credentials for its account are not configured (\"No account 'default': USER_EMAIL and USER_PASSWORD not set\"). This is a test setup problem, and the site is not involved.",
+    "tag": "failing-test"
+  },
+  "tests/e2e/modelagnosticproject/us.004.build.product.search.functionality.for.customers.test.cases.e2e.spec.ts::Build Product Search Functionality For Customers > Search with a partial product name returns all products whose names contain that substring": {
+    "job_id": "ea5f9955-9c5a-45ac-a5de-9dd06b2469e5",
+    "status": "failing-test",
+    "summary": "The test asserts a \"<n> products found for 'Hammer'\" line that the feature never asks for, and that line is not found on the page. The steps the feature does require passed before it.",
+    "tag": "failing-test"
+  },
+  "tests/e2e/modelagnosticproject/us.004.build.product.search.functionality.for.customers.test.cases.e2e.spec.ts::Build Product Search Functionality For Customers > Search with a single character returns all products whose names contain that character": {
+    "job_id": "ea5f9955-9c5a-45ac-a5de-9dd06b2469e5",
+    "status": "parity",
+    "summary": "After searching for a single character (\"a\"), the page still shows 4 product cards whose names do not contain it. The feature requires that no such card is displayed.",
+    "tag": "parity"
+  }
+}
