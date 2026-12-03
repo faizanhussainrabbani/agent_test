@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AppConfig",
+  "type": "object",
+  "required": ["env", "app", "api", "timeouts", "features"],
+  "properties": {
+    "env": {
+      "type": "string",
+      "enum": ["dev", "qa", "staging", "demo"]
+    },
+    "app": {
+      "type": "object",
+      "required": ["name", "baseUrl"],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "loginPath": {
+          "type": "string"
+        },
+        "allowInsecureTls": {
+          "type": "boolean",
+          "description": "Accept a TLS certificate this platform does not trust when walking or testing this target. OFF unless a named person turned it on for a named reason (IR-015): it disables certificate verification for the whole browser context, so a target that is genuinely self-signed and one that is being intercepted look identical. Intended for an internally hosted application whose certificate is issued by a private CA."
+        }
+      }
+    },
+    "api": {
+      "type": "object",
+      "required": ["baseUrl", "timeoutMs"],
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000
+        }
+      }
+    },
+    "timeouts": {
+      "type": "object",
+      "required": ["actionMs", "navigationMs", "expectMs"],
+      "properties": {
+        "actionMs": {
+          "type": "integer"
+        },
+        "navigationMs": {
+          "type": "integer"
+        },
+        "expectMs": {
+          "type": "integer"
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "traceOnRetry": {
+          "type": "boolean"
+        },
+        "videoOnRetry": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

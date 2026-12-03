@@ -4,20 +4,36 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["node"],
     "paths": {
+      "@core/*": ["./tests/core/*"],
+      "@pages/*": ["./tests/page-objects/*"],
+      "@components/*": ["./tests/components/*"],
       "@data/*": ["./data/*"],
-      "@pages/*": ["./tests/pages/*"],
-      "@support/*": ["./tests/support/*"]
+      "@config/*": ["./config/*"],
+      "@helpers/*": ["./tests/helpers/*"]
     }
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules", "test-results", "playwright-report", "allure-results", ".playwright"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "playwright-report",
+    "test-results",
+    "blob-report",
+    "allure-report",
+    "allure-results",
+    "dashboard",
+    ".workspaces"
+  ]
 }

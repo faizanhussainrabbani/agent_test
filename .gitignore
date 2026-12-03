@@ -1,9 +1,209 @@
+# ─────────────────────────────────────────────
+# AgenticTestAutomation — .gitignore
+# Syed Azfar Hussain · Principal Test Consultant · 10Pearls
+# ─────────────────────────────────────────────
+
+# ── Node ──────────────────────────────────────
 node_modules/
-test-results/
-playwright-report/
-blob-report/
-allure-results/
-allure-report/
-.playwright/
+
+# ── TypeScript ────────────────────────────────
+dist/
+*.tsbuildinfo
+
+# ── Playwright & reporters ────────────────────
+/test-results/
+/playwright-report/
+/blob-report/
+
+# ── Allure ────────────────────────────────────
+/allure-results/
+/allure-report/
+
+# ── AI agent outputs ──────────────────────────
+# On `internal` branch (GitLab): .playwright/ is fully tracked.
+# On `main` branch (Bitbucket): .playwright/ is excluded in that branch's .gitignore.
+# `.playwright/screenshots/` is legacy — the planner now saves screenshots inside
+# `.playwright/plans/<slug>/step-N.png` (see docs/agent-knowledge/playbooks/playwright-planner.md).
+.playwright/screenshots/
+.playwright/tmp/
+# Planner artefacts: plan JSON + per-step screenshots, both project-specific.
+#
+# EXCEPT the demo tenant's plan JSON, which is TRACKED on purpose — same reasoning as the
+# lessons-learned / review-issues exception below. `tests/golden/` freezes copies of these nine
+# plans and `scripts/golden-check.cjs` (part of `npm run validate`, and a blocking pre-commit gate)
+# diffs them against the live files. While the live files were ignored, the comparison input did
+# not travel with the repo: a fresh clone and every CI run had zero plans, so the gate could only
+# ever report "live plan missing", and any two machines whose local plans had drifted disagreed
+# about whether the branch was green. Screenshots stay ignored (34 MB of PNGs); only the JSON is
+# needed to diff. Other tenants' plans remain ignored — client artefacts, ADR-0008 residency.
+.playwright/plans/*
+!.playwright/plans/demo/
+.playwright/plans/demo/*
+!.playwright/plans/demo/*.json
+# Pre-task context digests (performance-implementation-plan-2026-07-26.md §1.3) — fully
+# regenerable from CLAUDE.md + docs/agent-knowledge/**, never hand-edited.
+.playwright/context/
+# Approval receipts (graph.py's _write_review_receipt) — a per-workspace record that a specific
+# artefact CONTENT passed review, so a re-run does not pay test-reviewer to re-approve identical
+# files. Local run state, never shared: a receipt from another machine's workspace would be a
+# claim about files this one has not seen.
+.playwright/reviews/
+# negative-control keeps the original data/messages.ts here while it mutates it, and a stale copy
+# set aside after an interrupted run — never source.
+.playwright/negative-control.messages.backup*
+
+# ── Project-specific knowledge ────────────────
+# docs/agent-knowledge/lessons-learned/ and review-issues/ used to be ignored
+# here as "tied to a specific project's runs". They are now TRACKED on purpose:
+# they are two of the four record kinds the Synapse recall-parity gate queries
+# (scripts/validation/recall-golden-set.json), and while they were ignored a CI
+# checkout contained zero of them — so `--gate` failed 12/14 against a corpus
+# that could never have held the expected items. Keep these directories free of
+# client names and any other client-identifying detail; they are pushed now.
+
+# Test cases imported from ADO / Jira are specific to a linked project.
+docs/test-scenarios/imported-scenarios/
+
+# ── Secrets & local config ────────────────────
 .env
-playwright/.auth/
+.env.*.local
+*.local
+
+# ── Logs ──────────────────────────────────────
+/logs/
+*.log
+npm-debug.log*
+
+# ── Lint & format caches ──────────────────────
+.eslintcache
+.prettiercache
+
+# ── OS artefacts ──────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ── IDE / editor ──────────────────────────────
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+*~
+
+# ── Obsidian ──────────────────────────────────
+# Vault config lives at project root (.obsidian/).
+# Exclude per-user workspace state and internal cache.
+/.obsidian/workspace.json
+/.obsidian/workspace-mobile.json
+/.obsidian/cache
+/.obsidian/plugins/*/data.json
+
+# Stale vault root from when the vault was at docs/.
+# Safe to delete; kept here as a safety net.
+/docs/.obsidian/
+
+# ── Workflow orchestrator state ───────────────
+# Per-developer run state for npm run workflow
+/.workflow/
+
+# ── Debug scratch ─────────────────────────────
+/debug/
+/specs/
+
+# ── Python (orchestrator/) ─────────────────────
+.venv/
+__pycache__/
+*.pyc
+orchestrator/.env
+
+# ── Dashboard (frontend) ──────────────────────
+dashboard/node_modules/
+dashboard/dist/
+
+# Claude Code per-machine permission settings (do not commit)
+.claude/settings.local.json
+
+# ── Runtime memory config ─────────────────────
+# Per-machine memory state; not committed. Shared framework config that every
+# clone needs (routing tables, the ingest/pre-commit knowledge-pattern list) is
+# force-tracked despite this rule — see the `git ls-files config/memory/` set.
+# (A directory-level ignore can't be re-included per-file — `/config/memory/*`
+# ignores direct children individually so the negation below actually applies.)
+/config/memory/*
+!/config/memory/knowledge-patterns.json
+# every clone needs it once `tenant:add` starts writing tenant entries into it (isolation design §8).
+!/config/memory/routing.pgvector.json
+!/config/memory/routing.pgvector.schema.json
+
+# ── Coverage & test cache ─────────────────────
+/coverage/
+/.nyc_output/
+.jest-cache/
+jest_*cache*/
+
+# ── src/ build output ─────────────────────────
+/src/dist/
+/src/**/*.js.map
+
+# ── Synapse memory local state ────────────────
+# Stats snapshots used by `memory:stats:pg --digest` for deltas. Never committed.
+/.synapse/
+
+# ── Playwright MCP scratch (browser snapshots) ──
+.playwright-mcp/
+
+# ── Personal notes (local only) ─────────────────
+PERSONAL-GUIDE.md
+
+# ── Multi-tenant per-project workspaces (Phase 2) ──
+# Cloned client repos live here per project_id — never committed to the platform repo itself.
+/.workspaces/
+
+# ── Per-tenant env files (ADR-0008 Decision 1) — secret values, never committed ──
+/.env.tenants/
+
+# ── Per-tenant runtime artefacts (Phase C capability layer) ──
+# s3TestData capability downloads each tenant's fixtures into data/<tenant>/ — client test
+# data, never committed (framework files directly under data/ stay tracked).
+/data/*/
+# Per-tenant login storage state (cookies + auth tokens) saved by tenant login flows.
+/playwright/.auth/
+# deploy/.env (the container's real secrets file, copied from deploy/.env.example) is already
+# covered by the blanket `.env` rule above — deliberately not re-listed under its own name here,
+# since a filename mismatch is exactly the class of bug that broke `podman-compose up` (see
+# podman-compose.yml).
+deploy/certs/
+.env.backup-*
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# graft's Claude Code wiring, regenerated by `graft init`. Local-only, because the settings that
+# invoke it live in .claude/settings.local.json (also ignored) — committing the helpers alone would
+# ship scripts nothing references. A teammate who wants graft runs `graft init` themselves.
+# The MCP registration follows the same rule and is deliberately NOT in .mcp.json: that file is
+# loaded at session start for every collaborator, and graft is not a devDependency, so a committed
+# entry would fail to spawn for anyone who has not installed the binary separately. It lives at
+# local scope instead (`claude mcp add graft --scope local -- graft mcp`, stored in ~/.claude.json).
+/.claude/helpers/
+# The skill advises agents to reach for graft first — useless, and actively misleading, for anyone
+# who has not installed it. Local-only for the same reason as the helpers above.
+/.claude/skills/graft/
+# ripgrep control file: re-admits graft/ to search after /graft/ above excludes it. Only meaningful
+# to someone who actually has a graft/ directory on disk.
+/.ignore
+
+# coverage.py's data file — written by scripts/validate-orchestrator-coverage.cjs on every run.
+.coverage
+
+# A lesson draft an agent filed into its feature's inbox, before reconcile moves it into the
+# lessons directory (orchestrator/lessons.py). Reconcile reads the folder directly, not git, so
+# ignoring it changes nothing there; it only stops a `git add -A` committing an unreviewed draft.
+docs/agent-knowledge/**/.inbox/
+
+# Local git worktrees of coding agents
+.claude/worktrees/
