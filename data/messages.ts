@@ -80,4 +80,14 @@ export const MESSAGES = {
     PRICE_MIN: '0',
     PRICE_MAX: '200',
   },
+  SORT: {
+    SORT_LABEL: 'sort',
+    PAGE_TITLE: 'Practice Software Testing - Toolshop - v5.0',
+    NAME_ASC: 'Name (A - Z)',
+    NAME_DESC: 'Name (Z - A)',
+    PRICE_DESC: 'Price (High - Low)',
+    PRICE_ASC: 'Price (Low - High)',
+    CO2_ASC: 'CO₂ Rating (A - E)',
+    CO2_DESC: 'CO₂ Rating (E - A)',
+  },
 } as const;

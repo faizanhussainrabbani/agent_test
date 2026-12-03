@@ -1,8 +1,26 @@
 {
-  "tests/e2e/modelagnosticproject/us.005.build.product.filters.with.category.brand.price.range.part1.e2e.spec.ts::Toolshop product filters > The price range slider prevents invalid overlapping or inverted ranges": {
-    "job_id": "8685815d-baea-49e4-8ad7-e2b5281d5830",
+  "tests/e2e/modelagnosticproject/us.006.build.product.list.sort.menu.with.multiple.criteria.part1.e2e.spec.ts::Product listing sort > Selected price sort continues when moving to Page-2": {
+    "job_id": "0f7e2583-d43c-48eb-9c6a-6598c2b1f4f1",
     "status": "failing-test",
-    "summary": "The test asserts that the lower handle still reads 1 after pressing End. The feature only requires the product list to stay visible. The lower handle read 100, which is what pressing End on it would produce.",
+    "summary": "After clicking Page-2 the test's own geometry check `sortIsAboveCards()` never returned true. The sort combobox and first card had both just passed `toBeVisible`, so the check looks like the problem, not the site.",
     "tag": "failing-test"
+  },
+  "tests/e2e/modelagnosticproject/us.006.build.product.list.sort.menu.with.multiple.criteria.part1.e2e.spec.ts::Product listing sort > Sorting by product name orders the visible product cards A to Z and Z to A": {
+    "job_id": "0f7e2583-d43c-48eb-9c6a-6598c2b1f4f1",
+    "status": "unclear",
+    "summary": "The failing check is that the sort combobox is above the product listing (feature line 55), but the pack does not show how the test measures this or where the elements sit.",
+    "tag": "unclear"
+  },
+  "tests/e2e/modelagnosticproject/us.006.build.product.list.sort.menu.with.multiple.criteria.part1.e2e.spec.ts::Product listing sort > The sort combobox works while a search query is active": {
+    "job_id": "0f7e2583-d43c-48eb-9c6a-6598c2b1f4f1",
+    "status": "failing-test",
+    "summary": "The test looks for the \"products found for 'Search'\" line through a `search-result-count` test id the pack does not confirm, and it never finds it. The earlier \"Searched for\" heading check passed, so the search itself ran.",
+    "tag": "failing-test"
+  },
+  "tests/e2e/modelagnosticproject/us.006.build.product.list.sort.menu.with.multiple.criteria.part1.e2e.spec.ts::Product listing sort > The sort combobox works while the Hand Tools category filter is active": {
+    "job_id": "0f7e2583-d43c-48eb-9c6a-6598c2b1f4f1",
+    "status": "unclear",
+    "summary": "The poll on `sortIsAboveCards()` returned false in every run, but the pack does not show the comparison logic or where the elements sit on the page, so the cause cannot be settled.",
+    "tag": "unclear"
   }
 }
